@@ -86,7 +86,10 @@ texel density, target. Read `topology.md` and `art-styles.md` now.
 If there is a reference image, follow `reference-analysis.md`: view it, run `grid` to measure,
 `crop` to zoom into details, `palette` per material region. Write the analysis block
 (identity and how it is manufactured, camera, proportions table, form hierarchy, material
-list with measured colors). No reference: write the same block from real-world knowledge.
+list with measured colors). **A real, named object and no reference given: look up a straight side photo first** (Wikimedia Commons
+is good; viewing it in the browser is enough). Never model a known object from memory, people spot it at once.
+Scale the photo by one known length and write down numbers before any code: the main axis, every top and bottom line above
+and below it, and where each part starts and ends. Only for invented objects, write the block from general knowledge.
 
 ### 2. Construction plan (write it before any code)
 For each part: primary form, construction method (lathe profile / extruded silhouette /

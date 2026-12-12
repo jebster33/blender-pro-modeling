@@ -62,7 +62,7 @@ part("X_Body", body, org=(0,0,0), bevel=.6, angle=35, kind="paint")      # coll=
 
 - `examples/usp_s`: pistol frame, slide, magazine, suppressor, thread cap, mini reflex sight, under-barrel laser.
 - `examples/barrett`: long rail receiver, fluted barrel, bolt, stock, scope with crosshair and flip caps, bipod, two muzzle brakes, large suppressor, rail sections, tan / white / black skins.
-- `examples/ak47`: stamped receiver with rivets, open ejection port, curved magazine, wooden furniture, side-mounted tube red dot, slant brake, clamp-on rail, vertical grip, flashlight.
+- `examples/ak47`: stamped receiver with rivets, open ejection port, ribbed curved magazine, wooden furniture, checkered grip, side-mounted tube red dot, slant brake, clamp-on rail, vertical grip, flashlight.
 - `examples/mosin`: one-piece wooden rifle stock, round bolt-action receiver with open loading port, old fixed scope with post reticle, spike bayonet, stripper clip with rounds.
 - `examples/minimal`: ammo can, no config.
 
@@ -70,6 +70,7 @@ part("X_Body", body, org=(0,0,0), bevel=.6, angle=35, kind="paint")      # coll=
 
 - Only the discrete GPU is used, and all parts bake as one joined mesh with the rest of the scene hidden.
 - UV packing is AABB. CONCAVE gained almost nothing and took up to 40 s.
+- Add a `dict(dir=(1,0,0))` side view and put it next to the reference photo at the same length before texturing. Wrong heights along the main axis show up there and nowhere else.
 - Check every sight with an `aim` view. A solid end cap inside a scope tube looks fine from outside and blocks the view.
 - Pose every moving part once in `VIEWS`, clipping only shows at the end of travel.
 - Split very long parts under a band or ring, with a few millimetres of overlap. One long UV island limits the whole page.
