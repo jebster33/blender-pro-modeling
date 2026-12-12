@@ -23,7 +23,7 @@ Then ask Claude Code for a model, for example "make a game-ready fire extinguish
 
 | Where | What | Who fills it |
 |---|---|---|
-| `pipelines/` in this repo | The hard-surface pipeline and five example models | Comes with the skill |
+| `pipelines/` in this repo | The hard-surface pipeline and seven example models | Comes with the skill |
 | `~/.blender-pro-modeling/` on your machine | Your own pipelines and finished models | Grows by itself as you use the skill |
 
 - The skill checks both places before it writes any script.

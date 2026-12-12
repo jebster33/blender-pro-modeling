@@ -97,19 +97,7 @@ part("AK_ButtPlate", butt, org=(0,-230,-50), bevel=.5, angle=40, kind="worn")
 def grip(bm):
     st = [(69,-31,14,-31,13.4),(69,-38,14,-38,13.6),(64,-46,15,-46,13),(57.6,-54,16,-54,12.2),(54.6,-66,14.4,-66,12),(48.6,-91,8.4,-90,12.6),(41,-116,1.6,-113,13.4),(39,-125,.6,-121,13.4),(35,-132,4.5,-130,11.6),(31,-134.4,10,-133.4,8.4)]
     sweep(bm, [((a,b),(c,d),w) for a,b,c,d,w in st], 20, 3)
-    # checkered side panels: a flat raised plate, two crossing sets of ridges, a frame; then pushed out to follow the swell
-    e = lambda t,u: Vector((9.5+13*t+u*(24.5+t), -114+54*t, 0)); old = set(bm.verts)
-    def ridge(p, q, w, h):
-        d = (q-p).normalized()*w; m = Vector((-d.y,d.x,0))
-        for s in (-1,1): sil(bm, [tuple(v)[:2] for v in (p+m,q+m,q-m,p-m)], s*18, s*(20+h))
-    for s in (-1,1): sil(bm, [tuple(e(*c))[:2] for c in ((0,0),(0,1),(1,1),(1,0))], s*17, s*20)
-    for a,b in (((0,0),(1,0)),((0,1),(1,1)),((0,0),(0,1)),((1,0),(1,1))): ridge(e(*a), e(*b), .9, .6)
-    for k in range(1,16):
-        c = k/16*1.45; u0, u1 = max(0,(c-1)/.45), min(1,c/.45)
-        if u1-u0 > .05: ridge(e(c-.45*u0,u0), e(c-.45*u1,u1), .42, .32); ridge(e(1-c+.45*u0,u0), e(1-c+.45*u1,u1), .42, .38)
-    for v in bm.verts:
-        if v not in old: v.co.x += math.copysign(12.5+(-58-v.co.z)*.018-20, v.co.x)
-part("AK_Grip", grip, org=(0,42,-33), bevel=0, angle=50, kind="bakelite")
+part("AK_Grip", grip, org=(0,42,-33), bevel=.8, angle=50, kind="bakelite")
 
 # magazine: every cross-section points at one centre, which gives the real 55 degree sweep
 MC = Vector((0,368,-27))
@@ -165,8 +153,8 @@ def reticle(bm):
 part("Optic_Dot_Reticle", reticle, coll=A, bevel=0, kind="neon")
 
 def lrail(bm):                                           # clamps around the lower handguard, rail faces down
-    rail(bm, -43, 43, -1, 9.4)
-    for y in (-36,22):
+    rail(bm, -51, 51, -1, 9.4)
+    for y in (-40,30):
         for s in (-1,1): silY(bm, [(s*6,-1.5),(s*9,4),(s*16,2),(s*21.6,-6),(s*21.6,-33),(s*19,-33),(s*19,-7),(s*14.6,-1.6)], y, y+14); lathe(bm, [(s*21,3.4),(s*23.6,3.4),(s*24.2,2.6)], (0,y+7,-20), 'X', 10)
     rot_all(bm, DOWN)
 part("Rail_Lower", lrail, coll=A, bevel=.4)
@@ -178,7 +166,7 @@ def vgrip(bm):
     rot_all(bm, DOWN)
 part("Grip_Vertical", vgrip, coll=A, bevel=.6, angle=40, kind="poly")
 def light(bm):
-    clamp(bm, -15, 15, 8, 13)
+    clamp(bm, -13, 13, 8, 13)
     lathe(bm, [(-40,9.6),(-39,11),(-24,11),(-23,12.2),(16,12.2),(22,16),(24,17),(46,17),(47,16),(47,14.8),(40,13.4)], (0,0,21), seg=24)
     lathe(bm, [(-42.6,6),(-39,6)], (0,0,21), seg=14)
     for y in (27,32,37): lathe(bm, [(y,16.6),(y+.6,17.7),(y+2.2,17.7),(y+2.8,16.6)], (0,0,21), seg=24)

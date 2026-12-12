@@ -181,7 +181,7 @@ def mark(ob, angle):
 def cut(ob, fn):
     """Exact boolean difference with a temporary cutter built by fn(bm)."""
     me = bpy.data.meshes.new("cut"); c = bpy.data.objects.new("cut", me); bpy.context.scene.collection.objects.link(c)
-    bm = bmesh.new(); fn(bm); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    bm = bmesh.new(); bm.verts.layers.int.new("nb"); fn(bm); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     c.location = ob.location; me.transform(Matrix.Scale(S, 4) @ Matrix.Translation(-Vector(ob["org"])))
     m = ob.modifiers.new("B", 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = c; m.solver = 'EXACT'
     ob.modifiers.move(len(ob.modifiers)-1, 0)

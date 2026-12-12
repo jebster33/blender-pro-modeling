@@ -12,7 +12,7 @@ from surface import lin, look_of, row_of
 from freeze import freeze
 
 D = bpy.data.objects
-DEFAULTS = dict(PRE="KIT", NAME=None, ROOT=None, SOCK={}, MOUNT={}, SETS=None, FULL=[], BARE=[], STIPPLE={}, DECALS={}, OPEN={}, SKINS={}, HIDDEN={},
+DEFAULTS = dict(PRE="KIT", NAME=None, ROOT=None, SOCK={}, MOUNT={}, SETS=None, FULL=[], BARE=[], STIPPLE={}, CHECKER={}, DECALS={}, OPEN={}, SKINS={}, HIDDEN={},
                 WEAR_W=1., GROUPS={}, RIDES={}, HOSTS={}, MOVES={}, LOOKS={}, VIEWS=None, BARE_TEXT="base model", DETAIL={}, TIER="medium", KIND=None, RES=1024)
 PLAIN = ("glass", "neon", "ink")            # untextured kinds
 def say(*a): print("KIT", *a, flush=True)
@@ -118,7 +118,7 @@ def bake_key(K, st, skin, spp):
         for a in ("chamfer", "paint"):
             at = m.attributes.get(a)
             if at: x = np.empty(len(at.data), np.int32 if at.data_type == 'INT' else np.float32); at.data.foreach_get("value", x); h.update(x.tobytes())
-        h.update(repr((n, look_of(K, n, skin), row_of(K, n, skin), list(o["org"]), K.STIPPLE.get(n), K.DECALS.get(n), n in K.DETAIL and code_key(K.DETAIL[n]))).encode())
+        h.update(repr((n, look_of(K, n, skin), row_of(K, n, skin), list(o["org"]), K.STIPPLE.get(n), K.CHECKER.get(n), K.DECALS.get(n), n in K.DETAIL and code_key(K.DETAIL[n]))).encode())
         for d in K.DECALS.get(n, ()): h.update(open(K.dir+"/decal/"+d[0], "rb").read())
     return h.hexdigest()
 
@@ -198,6 +198,16 @@ def zfight():
                 hit = any(j != i and n.dot(N[i]) > .999 and A[j] > 1e-7 and not set(T[j]) & set(t) for co, n, j, d in b.find_nearest_range(p, 8e-6))
                 if hit and b.ray_cast(p+N[i]*2e-5, N[i], .05)[0] is None: bad[tuple(round(c*1000) for c in p)] = 1
         if bad: say("ZFIGHT", o.name, "at (mm, local)", list(bad)[:5])
+def clash(K):
+    """Attachments on different sockets can be worn together, so they may not cut into each other. A clamp on its own host may."""
+    dg = bpy.context.evaluated_depsgraph_get(); tree = {}
+    for o in solid():
+        b = base_of(K, o.name)
+        if b in K.MOUNT: e = o.evaluated_get(dg).data; tree.setdefault(b, []).append(BVHTree.FromPolygons([o.matrix_world @ v.co for v in e.vertices], [tuple(p.vertices) for p in e.polygons]))
+    for a in tree:
+        for b in tree:
+            if a < b and K.MOUNT[a] != K.MOUNT[b] and b != K.HOSTS.get(a) and a != K.HOSTS.get(b) and any(x.overlap(y) for x in tree[a] for y in tree[b]): say("CLASH", a, "cuts into", b)
+
 def audit(K):
     g = {}; exec(open(HERE+"/../../scripts/mesh_audit.py", encoding="utf8").read(), g); b = io.StringIO()
     with contextlib.redirect_stdout(b): g["audit"]([o.name for o in solid()], tier=K.TIER, kind=K.KIND or ("hero" if K.ROOT else "prop"), tex_res=1024)
@@ -314,7 +324,7 @@ def run(path, out=None, final=False, shape=False, views=None):
     if not final: K.RES //= 2
     def step(f, *a):
         t = time.time(); f(*a); lap.append(f"{f.__name__} {time.time()-t:.1f}s")
-    dev = gpu(); step(build, K); step(assemble, K); dg = bpy.context.evaluated_depsgraph_get()
+    dev = gpu(); step(build, K); step(assemble, K); step(clash, K); dg = bpy.context.evaluated_depsgraph_get()
     say(len(parts()), "parts,", sum(len(p.vertices)-2 for o in parts() for p in o.evaluated_get(dg).data.polygons), "tris | device", dev or "CPU, no GPU found")
     if final: os.makedirs(K.out, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f"{K.out}/{K.PRE}_source_editable.blend", copy=True)
     if shape: K.SKINS = {}; surface.plain(K, parts()); step(previews, K, False, views)

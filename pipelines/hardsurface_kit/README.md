@@ -11,7 +11,7 @@ python go.py DIR --final --out OUT     full textures, Cycles renders, GLBs, Luau
 python go.py --list                    models ready to reuse, shipped and your own, with part names
 ```
 
-It prints tris, texel density, what was baked or reused, overlaps that would flicker (`ZFIGHT`), audit FAILs, the
+It prints tris, texel density, what was baked or reused, overlaps that would flicker (`ZFIGHT`), attachments that cut into each other (`CLASH`), audit FAILs, the
 contact sheet path and timings. Read the one sheet, not the single renders.
 
 ## Loop
@@ -50,6 +50,7 @@ part("X_Body", body, org=(0,0,0), bevel=.6, angle=35, kind="paint")      # coll=
 | `LOOKS` | `{kind: (base, variation, dirt, worn hex, metal, wear, dirt amount, rough, worn rough)}` |
 | `DECALS` | `{part: [(png in decal/, y0, z0, width, height, 'L' or 'R')]}`, white on black, text at least 4.5 mm tall |
 | `STIPPLE` | `{part: (z0, z1, front limit)}` grip texture |
+| `CHECKER` | `{part: [(y0, z0, width, height, lean, pitch)]}` diamond checkering on both sides, in the normal map only. `lean` is mm of y per mm of z |
 | `DETAIL` | `{part: fn(c)}` for colours that need a formula, see `examples/barrett` |
 | `HIDDEN` | `{part: fn(centre mm, normal)}` faces that get less texture space (tube interiors) |
 | `WEAR_W` | edge wear width, about 1 for a pistol, 1.7 for a rifle |
@@ -64,6 +65,8 @@ part("X_Body", body, org=(0,0,0), bevel=.6, angle=35, kind="paint")      # coll=
 - `examples/barrett`: long rail receiver, fluted barrel, bolt, stock, scope with crosshair and flip caps, bipod, two muzzle brakes, large suppressor, rail sections, tan / white / black skins.
 - `examples/ak47`: stamped receiver with rivets, open ejection port, ribbed curved magazine, wooden furniture, checkered grip, side-mounted tube red dot, slant brake, clamp-on rail, vertical grip, flashlight.
 - `examples/mosin`: one-piece wooden rifle stock, round bolt-action receiver with open loading port, old fixed scope with post reticle, spike bayonet, stripper clip with rounds.
+- `examples/pump870`: pump shotgun receiver with ejection and loading ports, grooved wooden pump that carries the bolt, buttstock with vented pad, top rail with mini reflex, barrel-clamped light, breacher, side saddle with shells.
+- `examples/m9`: bayonet with fuller, saw back, muzzle ring and knurled handle, scabbard with buckle, straps and wire cutter. No moving gun parts, a good start for other knives and hand tools.
 - `examples/minimal`: ammo can, no config.
 
 ## Lessons already built in
@@ -71,6 +74,9 @@ part("X_Body", body, org=(0,0,0), bevel=.6, angle=35, kind="paint")      # coll=
 - Only the discrete GPU is used, and all parts bake as one joined mesh with the rest of the scene hidden.
 - UV packing is AABB. CONCAVE gained almost nothing and took up to 40 s.
 - Add a `dict(dir=(1,0,0))` side view and put it next to the reference photo at the same length before texturing. Wrong heights along the main axis show up there and nowhere else.
+- Attachments on different sockets get worn together: the `CLASH` line lists any pair that cuts into each other. Fix the sockets, or tell the user if the real object has the same conflict.
+- Surface patterns such as checkering and knurling belong in the normal map (`CHECKER`, `STIPPLE`). Built as geometry they stick out.
+- Thin blades: `bevel=0` plus `NB` on their vertices. A bevel wider than the edge ruins the unwrap (look for `fill` under 0.1).
 - Check every sight with an `aim` view. A solid end cap inside a scope tube looks fine from outside and blocks the view.
 - Pose every moving part once in `VIEWS`, clipping only shows at the end of travel.
 - Split very long parts under a band or ring, with a few millimetres of overlap. One long UV island limits the whole page.

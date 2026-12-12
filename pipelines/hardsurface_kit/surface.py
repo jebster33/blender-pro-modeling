@@ -96,6 +96,11 @@ def material(K, name, skin="", shift=0.):
     if name in K.STIPPLE:                                                   # moulded grip texture
         z0,z1,front = K.STIPPLE[name]; v = n("ShaderNodeTexVoronoi"); v.inputs["Scale"].default_value=560; L.new(tc, v.inputs[0])
         g = mth('MULTIPLY', mth('MULTIPLY', box_(Z,z0,z1), ramp(mth('SUBTRACT',Y,mth('MULTIPLY',Z,.31)),front,front-1)), ramp(v.outputs["Distance"],.62,.12)); h = mth('ADD', h, mth('MULTIPLY',g,1.3)); rough = mth('MINIMUM', mth('ADD', rough, mth('MULTIPLY',g,.12)), .95)
+    for y0,z0,w,hh,lean,pitch in K.CHECKER.get(name,()):                     # diamond checkering, only in the normal map so it never sticks out
+        t = mth('SUBTRACT',Z,z0); u = mth('SUBTRACT', mth('SUBTRACT',Y,y0), mth('MULTIPLY',t,lean)); zone = mth('MULTIPLY', box_(t,0,hh), box_(u,0,w))
+        line = lambda k: mth('PINGPONG', mth('DIVIDE', mth('ADD', mth('MULTIPLY',u,k), mth('MULTIPLY',t,.62)), pitch), .5)
+        g = mth('MULTIPLY', mth('MINIMUM', line(1.), line(-1.)), 2.); h = mth('ADD', h, mth('MULTIPLY', zone, mth('SUBTRACT', mth('MULTIPLY',g,1.5), 1.2)))
+        col = mix(mth('MULTIPLY', zone, mth('MULTIPLY', ramp(g,.35,.0), .55)), col, lin(dirt))
     ns = n("ShaderNodeSeparateXYZ"); L.new(geo.outputs["Normal"], ns.inputs[0])
     for img,y0,z0,w,hh,side in K.DECALS.get(name,()):                       # laser-marked text, planar from the side
         u = mth('DIVIDE', mth('SUBTRACT',Y,y0), w); u = mth('SUBTRACT',1.,u) if side=='L' else u
