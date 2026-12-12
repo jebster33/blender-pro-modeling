@@ -55,6 +55,7 @@ part("X_Body", body, org=(0,0,0), bevel=.6, angle=35, kind="paint")      # coll=
 | `HIDDEN` | `{part: fn(centre mm, normal)}` faces that get less texture space (tube interiors) |
 | `WEAR_W` | edge wear width, about 1 for a pistol, 1.7 for a rifle |
 | `MOVES` | `{part: ((turn x,y,z Roblox degrees) or None, (travel mm) or None)}` |
+| `MERGE` | `{new name: [parts]}` joined into one mesh after the bake, for things that never animate separately. Use the new name in `ROOT`, `GROUPS` and `MOVES`. The `_source_editable.blend` keeps the parts apart |
 | `RIDES`, `HOSTS`, `GROUPS`, `OPEN` | part carried by a moving part, part that needs another, parts exported together, resting hinge angle |
 | `VIEWS` | `{name: dict(dir=, att=, skin=, pose={part: 0..2}, at=, size=, aim=, lens=)}`. `aim` puts the eye behind a sight |
 | `TIER`, `KIND`, `RES` | audit tier (`low`, `medium`, `high`), budget (`small_prop`, `prop`, `hero`; default hero with a `ROOT`, else prop), texture size |

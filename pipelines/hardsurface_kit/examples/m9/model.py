@@ -2,16 +2,23 @@
 A = "Attachments"
 def pill(y0, y1, z0, z1, r, n=4):
     return [(cy+r*C(a+90*k/n), cz+r*Sn(a+90*k/n)) for cy,cz,a in ((y1-r,z1-r,0),(y0+r,z1-r,90),(y0+r,z0+r,180),(y1-r,z0+r,270)) for k in range(n+1)]
+def scoop(bm, s, y0, y1, z0, z1, depth, x=3, steps=6):   # cutter for a fuller: straight walls outside the blade, then a smooth curved floor
+    r = (z1-z0)/2-.02; rings = [[W(p,q,s*8) for p,q in pill(y0,y1,z0,z1,r,7)]]
+    for k in range(steps+1):
+        i = (r-.15)*k/steps; t = 1-i/r; rings.append([W(p,q,s*(x-depth*(1-t**2.6))) for p,q in pill(y0+i,y1-i,z0+i,z1-i,r-i,7)])
+    loft(bm, rings)
 def blade(bm):
     #      y     spine  grind  edge  half widths: spine, grind, edge
-    S = [(-5,16,-5.5,-16,3,3,3),(18.4,16,-5.5,-16,3,3,3),(20.6,17.6,-5.5,-16,3,3,2.4),(25,17.6,-5.5,-17.4,3,3,.18),(62,17.6,-5.4,-17.3,3,3,.18),(101.5,17.8,-5.2,-17.1,3,3,.18),(111,16.2,-4.4,-16.5,2.6,3,.18),
-         (123,14,-2.8,-14.3,2.1,2.9,.18),(137,11.4,-.4,-10.4,1.6,2.6,.18),(152,8.7,2.2,-5.2,1.1,2.1,.16),(164,6.5,3.7,-.2,.7,1.4,.14),(171,5.2,4.2,2.8,.4,.7,.12),(174.6,4.7,4.5,4.3,.12,.14,.1)]
+    S = [(-5,16,-5.6,-16,3,3,3),(13.6,16,-5.6,-16,3,3,3),(15.2,16.5,-5.6,-16,3,3,3),(16.6,17.8,-5.6,-16,3,3,3),(20.2,17.8,-5.6,-16,3,3,2.9),(20.8,17.8,-5.6,-16,3,3,.2),(23.8,17.8,-5.6,-16,3,3,.2),(25.4,17.8,-5.6,-17.4,3,3,.2),
+         (27.6,17.8,-5.6,-17.4,3,3,.2),(27.9,16.5,-5.6,-17.4,3,3,.2),(62,16.5,-5.5,-17.3,3,3,.2),(101.1,16.5,-5.3,-17.1,3,3,.2),(101.4,17.8,-5.3,-17.1,3,3,.2),(111,16.1,-4.4,-16.5,2.6,3,.2),
+         (123,13.9,-2.8,-14.3,2.1,2.9,.2),(137,11.4,-.4,-10.4,1.6,2.6,.2),(152,8.7,2.2,-5.2,1.1,2.1,.18),(164,6.5,3.7,-.2,.7,1.4,.15),(171,5.2,4.2,2.8,.4,.7,.12),(174.6,4.7,4.5,4.3,.12,.14,.1)]
     solid = lambda b: loft(b, [[Vector(p) for p in ((h,y,t),(g,y,m),(e,y,k),(-e,y,k),(-g,y,m),(-h,y,t))] for y,t,m,k,h,g,e in S], seam=0)
-    cutv = precut(bm, solid, lambda b: [sil(b, pill(19.6,100,1.6,12.6,5.4), s*1.9, s*8) for s in (-1,1)], lambda b: sil(b, pill(111.4,125.2,.2,8.4,3.9), -10, 10))
+    cutv = precut(bm, solid, lambda b: [scoop(b, s, 18.5, 99.2, 1.7, 12.2, 1.9) for s in (-1,1)], lambda b: sil(b, pill(111.4,124.8,.5,8.2,3.7,6), -10, 10))
     NB(bm, cutv)                                         # thin blade: hard edges get split normals, no bevel
-    z = 17.2; T = [(28,z-1.2)]                           # saw teeth on the spine
-    for k in range(19): T += [(28+k*3.85,z),(28+k*3.85+1.1,z+1.7),(28+k*3.85+2.6,z+1.7),(28+k*3.85+3.6,z)]
-    sil(bm, T+[(101.2,z-1.2)], -2.5, 2.5)
+    for s,o in ((-1,0),(1,.7)):                          # saw back: two staggered rows of 1 mm teeth, cut into the spine so the tips end flush with it
+        T = [(27.8,16.2)]
+        for k in range(51): y = 28+o+k*1.42; T += [(y,16.6),(y+1.05,17.75)]
+        sil(bm, T+[(101.3,16.6),(101.3,16.2)], s*.55, s*2.75)
 part("M9_Blade", blade, org=(0,60,0), bevel=0, angle=11, kind="blade")
 
 def guard(bm):
@@ -51,7 +58,7 @@ part("Scabbard_Plate", plate, org=(0,234,0), coll=A, bevel=.35, kind="steel")
 def straps(bm):
     sec = lambda y,x,hz,t=1.2,tilt=0: [Vector((x+a,y+b*tilt,z)) for a,b,z in ((t,1,-hz),(t,1,hz),(-t,-1,hz),(-t,-1,-hz))]
     loft(bm, [sec(26,-12.6,20),sec(8,-13.6,20),sec(0,-17.6,21),sec(-60,-18.2,21),sec(-118,-18.2,21)], seam=0)                 # hanger behind the handle
-    loft(bm, [sec(-60,-21.4,20.6),sec(-110,-21.6,20.6),sec(-117,-20,20.6)], seam=0)
+    loft(bm, [sec(-60,-21.4,20),sec(-110,-21.6,20),sec(-117,-20,20)], seam=0)
     lathe(bm, [(-39,15.4),(-39,17.6),(-19,17.6),(-19,15.4)], seg=24, loop=True)                                              # keeper around the handle
 part("Scabbard_Straps", straps, org=(0,-40,0), coll=A, bevel=.3, angle=40, kind="web")
 def buckle(bm):

@@ -13,7 +13,7 @@ from freeze import freeze
 
 D = bpy.data.objects
 DEFAULTS = dict(PRE="KIT", NAME=None, ROOT=None, SOCK={}, MOUNT={}, SETS=None, FULL=[], BARE=[], STIPPLE={}, CHECKER={}, DECALS={}, OPEN={}, SKINS={}, HIDDEN={},
-                WEAR_W=1., GROUPS={}, RIDES={}, HOSTS={}, MOVES={}, LOOKS={}, VIEWS=None, BARE_TEXT="base model", DETAIL={}, TIER="medium", KIND=None, RES=1024)
+                WEAR_W=1., GROUPS={}, RIDES={}, HOSTS={}, MERGE={}, MOVES={}, LOOKS={}, VIEWS=None, BARE_TEXT="base model", DETAIL={}, TIER="medium", KIND=None, RES=1024)
 PLAIN = ("glass", "neon", "ink")            # untextured kinds
 def say(*a): print("KIT", *a, flush=True)
 
@@ -180,6 +180,13 @@ def bake(K, final):
     for st, names in K.SETS.items():
         for n in names: D[n].data.materials.clear(); D[n].data.materials.append(bpy.data.materials[f"{K.PRE}_{st}"])
     surface.plain(K, parts()); say("baked", ", ".join(a+b for a, b in todo) or "nothing", f"| reused {len(jobs)-len(todo)} of {len(jobs)} sets")
+def merge(K):
+    """After the bake, join parts that never move on their own into one mesh. Same texture page, so still one material per page."""
+    visible_all()
+    for new, names in K.MERGE.items():
+        select([D[n] for n in names]); bpy.ops.object.join(); o = D[names[0]]; o.name = o.data.name = new
+        for st, v in K.SETS.items():
+            if set(v) & set(names): K.SETS[st] = [n for n in v if n not in names]+[new]
 def skin(K, sk, on=True):
     for st in (K.SKINS[sk][1] if sk else ()):
         for n in K.SETS[st]: D[n].data.materials[0] = bpy.data.materials[f"{K.PRE}_{st}{sk if on else ''}"]
@@ -329,7 +336,7 @@ def run(path, out=None, final=False, shape=False, views=None):
     if final: os.makedirs(K.out, exist_ok=True); bpy.ops.wm.save_as_mainfile(filepath=f"{K.out}/{K.PRE}_source_editable.blend", copy=True)
     if shape: K.SKINS = {}; surface.plain(K, parts()); step(previews, K, False, views)
     else:
-        step(uv, K); step(bake, K, final); step(zfight); step(audit, K); step(previews, K, final, views)
+        step(uv, K); step(bake, K, final); step(merge, K); step(zfight); step(audit, K); step(previews, K, final, views)
         if final: step(export, K); bpy.ops.wm.save_as_mainfile(filepath=f"{K.out}/{K.PRE}_modular.blend")
     say("time:", ", ".join(lap), f"| total {time.time()-t0:.1f}s")
 

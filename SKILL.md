@@ -64,7 +64,7 @@ ns["palette"](r"C:/path/ref.jpg", k=6)
 
 ## Speed
 
-- Build headless through the pipeline, not in the user's open Blender. Use MCP for small edits to a scene the user has open, or when they want to watch. Offer the finished `.blend`, and never clear their scene to load it.
+- Build headless through the pipeline, not in the user's open Blender. Use MCP for small edits to a scene the user has open, or when they want to watch. If their Blender is open when a job is done, append the finished model's collections into their scene over MCP, with textures packed, and say where it is: files on disk alone look like nothing happened. Never clear or overwrite what they have open.
 - Shape runs until the form is right, then drafts, then one final. Never do final bakes or high-sample renders to check shapes.
 - Fix everything you saw in one round, then run again. One round per fix is the slowest way to work.
 - Several models: write them all, then run them in one command.
@@ -89,7 +89,8 @@ If there is a reference image, follow `reference-analysis.md`: view it, run `gri
 list with measured colors). **A real, named object and no reference given: look up a straight side photo first** (Wikimedia Commons
 is good; viewing it in the browser is enough). Never model a known object from memory, people spot it at once.
 Scale the photo by one known length and write down numbers before any code: the main axis, every top and bottom line above
-and below it, and where each part starts and ends. Only for invented objects, write the block from general knowledge.
+and below it, and where each part starts and ends. Then zoom the photo to full size on every distinctive detail (teeth, grooves, cuts, knurling) and note its
+size, and whether it is cut in or raised: an outline match alone hides wrong details. Only for invented objects, write the block from general knowledge.
 
 ### 2. Construction plan (write it before any code)
 For each part: primary form, construction method (lathe profile / extruded silhouette /
